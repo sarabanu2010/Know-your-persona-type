@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personality Test</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ff9a9e, #fecfef, #a8edea, #fed6e3);
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: rgba(255,255,255,0.95);
+  padding: 20px;
+  border-radius: 15px;
+}
+
+h1 { text-align:center; color:#4a90e2; }
+
+.instructions { text-align:center; font-size:18px; }
+
+.icons { text-align:center; font-size:30px; margin-bottom:15px; }
+
+.question {
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+.options {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+
+.option input { display:none; }
+
+.option label {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:45px;
+  border-radius:50%;
+  background:#e0f7fa;
+  cursor:pointer;
+  font-size:12px;
+  text-align:center;
+}
+
+.option input:checked + label {
+  background:#4a90e2;
+  color:white;
+}
+
+#submit {
+  display:block;
+  margin:auto;
+  padding:12px 20px;
+  background:#4a90e2;
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+}
+
+#results {
+  display:none;
+  margin-top:20px;
+  padding:15px;
+  background:#f0f9ff;
+  border-radius:12px;
+  text-align:center;
+}
+
+#language-selector { text-align:center; margin-bottom:15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div id="language-selector">
+<select id="lang-select">
+<option value="en">English</option>
+<option value="ta">தமிழ்</option>
+<option value="hi">हिंदी</option>
+<option value="te">తెలుగు</option>
+<option value="ml">മലയാളം</option>
+</select>
+</div>
+
+<h1 id="title"></h1>
+<div class="icons">👥 🧠 ❤️ 📅</div>
+<p class="instructions" id="instructions"></p>
+
+<form id="quiz-form"></form>
+
+<button id="submit"></button>
+<div id="results"></div>
+
+</div>
+
+<script>
+const data = {
+en:{
+title:"Personality Test",
+instructions:"Answer honestly to understand your personality traits.",
+questions:[
+"Do you like talking and spending time with many people?",
+"Do you enjoy being alone and having quiet time?",
+"Do you like learning with real-life examples?",
+"Do you like imagining new ideas and future things?",
+"When making a decision, do you think logically?",
+"Do you care a lot about others’ feelings?",
+"Do you like finishing work before the deadline?",
+"Do you sometimes do things at the last minute?",
+"Do you like clear rules and instructions?",
+"Do you enjoy thinking about ideas more than memorizing facts?"
+],
+options:["Yes","Maybe","Not sure","No"],
+results:[
+"You balance social time and personal space well.",
+"You think creatively and logically when needed.",
+"You are aware of others’ feelings.",
+"You manage tasks in your own style.",
+"This shows a balanced and adaptable personality."
+]
+},
+
+ta:{
+title:"பண்பு சோதனை",
+instructions:"உங்கள் பண்புகளை அறிய நேர்மையாக பதிலளிக்கவும்.",
+questions:[
+"நீங்கள் பலருடன் பேசவும் நேரம் செலவிடவும் விரும்புகிறீர்களா?",
+"நீங்கள் தனியாக இருந்து அமைதியான நேரம் விரும்புகிறீர்களா?",
+"உண்மை வாழ்க்கை எடுத்துக்காட்டுகளுடன் கற்க விரும்புகிறீர்களா?",
+"புதிய யோசனைகள் மற்றும் எதிர்கால விஷயங்களை கற்பனை செய்ய விரும்புகிறீர்களா?",
+"ஒரு முடிவு எடுக்கும்போது காரணத்துடன் சிந்திக்கிறீர்களா?",
+"மற்றவர்களின் உணர்வுகளை அதிகம் கவலைப்படுகிறீர்களா?",
+"காலக்கெடுவுக்கு முன் வேலையை முடிக்க விரும்புகிறீர்களா?",
+"சில நேரங்களில் கடைசி நிமிடத்தில் செய்வதை விரும்புகிறீர்களா?",
+"தெளிவான விதிமுறைகள் உங்களுக்கு பிடிக்குமா?",
+"மனப்பாடம் செய்வதைவிட யோசிப்பது உங்களுக்கு பிடிக்குமா?"
+],
+options:["ஆம்","ஒருவேளை","தெரியவில்லை","இல்லை"],
+results:[
+"நீங்கள் சமூகமும் தனிமையும் சமநிலைப்படுத்துகிறீர்கள்.",
+"நீங்கள் சிந்தனையுடன் முடிவெடுக்கிறீர்கள்.",
+"மற்றவர்களின் உணர்வுகளை புரிந்துகொள்கிறீர்கள்.",
+"உங்கள் வேலையை உங்கள் முறையில் நிர்வகிக்கிறீர்கள்.",
+"இது சமநிலை கொண்ட பண்பைக் காட்டுகிறது."
+]
+}
+};
+
+function load(lang){
+const d=data[lang];
+document.getElementById("title").innerText=d.title;
+document.getElementById("instructions").innerText=d.instructions;
+
+const form=document.getElementById("quiz-form");
+form.innerHTML="";
+
+d.questions.forEach((q,i)=>{
+let div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p>${q}</p>`;
+let opt=document.createElement("div");
+opt.className="options";
+d.options.forEach((o,j)=>{
+opt.innerHTML+=`
+<div class="option">
+<input type="radio" name="q${i}" value="${4-j}" id="q${i}${j}">
+<label for="q${i}${j}">${o}</label>
+</div>`;
+});
+div.appendChild(opt);
+form.appendChild(div);
+});
+
+document.getElementById("submit").innerText=
+lang==="ta"?"முடிவை காண்க":"Submit";
+}
+
+document.getElementById("lang-select").addEventListener("change",e=>{
+load(e.target.value);
+});
+
+document.getElementById("submit").addEventListener("click",()=>{
+const lang=document.getElementById("lang-select").value;
+const res=document.getElementById("results");
+res.innerHTML=data[lang].results.map(r=>`<p>• ${r}</p>`).join("");
+res.style.display="block";
+});
+
+load("en");
+</script>
+
+</body>
+</html>
